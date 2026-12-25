@@ -130,8 +130,14 @@ accept deposit".
 an amount of `"0"` claims the accrued fees and removes **no**
 liquidity — the position stays open. there is no `claim_fee` method.
 
-the tokens land in the signer's internal balance — pull them out with
-`withdraw_asset`.
+the tokens are paid **straight to the signer's wallet** — the DEX
+transfers them out on the removal. they do NOT land in the internal
+balance, so a removal leaves the internal balance empty. a wNEAR side is
+unwrapped to native NEAR on the way out.
+
+to add again, deposit first: `ft_transfer_call` on the token with
+`msg = "\"Deposit\""`, and only then `add_liquidity`, which pulls from
+the internal balance.
 
 ### withdraw_asset
 
@@ -280,6 +286,10 @@ the DEX keeps a per-user internal balance of every token it has seen.
 
 a swap does **not** touch it — a swap goes straight in and straight
 out to the wallet.
+
+a **removal** does not touch it either: `remove_liquidity` pays the
+tokens out to the wallet, so the internal balance is empty afterwards.
+the deposit is what fills it, and only the deposit fills it.
 
 `get_user_asset` answers with a bare decimal string. `list_user_assets`
 answers with a `{ token_id: balance }` map.

@@ -74,8 +74,13 @@ so the LP flow is always three steps, never two:
 **a swap does NOT touch the internal balance.** it goes straight in
 and straight out to the wallet.
 
-**removing liquidity puts the tokens back in the internal balance** —
-they do not land in the wallet. pull them out with `withdraw_asset`.
+**removing liquidity pays the tokens straight out to your wallet** —
+they do NOT land in the internal balance. a wNEAR side is unwrapped to
+native NEAR on the way out. so a removal leaves the internal balance
+empty, and adding again means depositing again first: the
+`ft_transfer_call` with `msg = "\"Deposit\""` comes before the
+`add_liquidity`, or the add finds nothing to pull and fails with
+`E101: insufficient balance`.
 
 ---
 
@@ -294,8 +299,11 @@ bun bin/liquidity.ts remove --lpt-id <pool_id#index> --amount <liquidity_amount>
 `--amount` is the **liquidity amount**, not a token amount. read it
 from the position.
 
-**the tokens land in the internal balance**, so pull them out with
-`bin/balance.ts withdraw`.
+**the tokens land in your WALLET**, not in the internal balance — the
+DEX transfers them out on the removal, and a wNEAR side is unwrapped to
+native NEAR on the way. to add again, deposit first with
+`bin/balance.ts deposit`: `add_liquidity` pulls from the internal
+balance, and the removal left it empty.
 
 **claim the fees without closing the position.** an amount of `"0"`
 claims the accrued fees and removes **no** liquidity, so the position

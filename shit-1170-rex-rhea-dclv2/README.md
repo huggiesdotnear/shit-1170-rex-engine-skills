@@ -62,6 +62,10 @@ DEX.
 
 a swap does **not** touch the internal balance.
 
+a **removal** does not touch it either: `remove_liquidity` pays the
+tokens straight out to the wallet, so the internal balance is empty
+afterwards. to add again, deposit again first.
+
 ---
 
 #### THE POINTS
